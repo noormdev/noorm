@@ -3,9 +3,9 @@
 
 A reference for building CLI applications with Ink (React for the terminal).
 
-This page documents the upstream Ink API, not noorm's own TUI. Where the two diverge, noorm's rules win—see `.claude/rules/tui-development.md`. The divergences are called out inline below. Installed here: `ink@^7.1.1`, `react@^19.2.4`, `@inkjs/ui@^2.0.0`.
+This page documents the upstream Ink API, not noorm's own TUI. Where the two diverge, noorm's rules win—see `.claude/rules/tui-development.md`. The divergences are called out inline below. Declared here: `ink@^7.1.1`, `react@^19.3.1`, `@inkjs/ui@^2.0.0`.
 
-The body describes Ink 7.1.1 (released 2026-07-16), which is the installed version. Everything here is available to you. Two markers record *when* a thing arrived, which is what you need when reading noorm code written against Ink 6:
+The body describes Ink 7.1.1 (released 2026-07-16), which is the installed version. Two markers record *when* a thing arrived, which is what you need when reading noorm code written against Ink 6:
 
 | Marker | Meaning |
 |--------|---------|
@@ -14,7 +14,9 @@ The body describes Ink 7.1.1 (released 2026-07-16), which is the installed versi
 
 Find every one of them with `rg '\[Ink 7\]|\[Changed in 7\]' docs/dev/ink-cheatsheet.md`.
 
-noorm went from 6.8.0 to 7.1.1 with no peer bumps. Ink 7 requires Node >=22 and React >=19.2; `engines.node >= 22.13` and `react@^19.2.4` already met both. [Migrating from Ink 6 to Ink 7](#migrating-from-ink-6-to-ink-7) walks each breaking change and what it cost here.
+noorm went from 6.8.0 to 7.1.1 with no peer bumps. Ink 7 required Node >=22 and React >=19.2; the then-current Node and React ranges already met both. [Migrating from Ink 6 to Ink 7](#migrating-from-ink-6-to-ink-7) records that upgrade.
+
+Ink 8 is not yet used here: its `useInput` drops unrecognized terminal control sequences, including mouse reports that noorm uses. See the [Ink 8 migration guide](https://github.com/vadimdemedes/ink/releases/tag/v8.0.0#migration-guide).
 
 
 ## Table of Contents
@@ -219,7 +221,7 @@ useInput((input, key) => {
 });
 ```
 
-`SqlInput.tsx:172` and `LogViewerOverlay.tsx:197` check both flags, which is why they survived the upgrade untouched. Now that 7.1.1 is the installed version, new code should test `key.backspace` for Backspace and leave `key.delete` to the Delete key.
+`SqlInput.tsx:172` and `LogViewerOverlay.tsx:197` check both flags, which is why they survived the upgrade untouched. New code should test `key.backspace` for Backspace and leave `key.delete` to the Delete key.
 
 
 ### `key.meta` on plain Escape

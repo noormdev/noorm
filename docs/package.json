@@ -8,17 +8,17 @@
     "preview": "vitepress preview"
   },
   "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^7.1.0",
-    "@fortawesome/free-brands-svg-icons": "^7.1.0",
-    "@fortawesome/free-regular-svg-icons": "^7.1.0",
-    "@fortawesome/free-solid-svg-icons": "^7.1.0",
-    "@fortawesome/vue-fontawesome": "^3.1.2",
-    "vitepress": "2.0.0-alpha.15"
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/vue-fontawesome": "^3.3.3",
+    "vitepress": "2.0.0-alpha.21"
   },
   "devDependencies": {
-    "mermaid": "^11.12.2",
-    "ts-dedent": "^2.2.0",
+    "mermaid": "^11.17.2",
+    "ts-dedent": "^2.3.0",
     "vitepress-plugin-mermaid": "^2.0.17",
-    "vitepress-sidebar": "^1.33.0"
+    "vitepress-sidebar": "^1.41.0"
   }
 }

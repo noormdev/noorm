@@ -1,4 +1,4 @@
-import { makeNestedConfig } from '@logosdx/utils';
+import { makeNestedConfig, type NestedConfig } from '@logosdx/utils';
 import type { ConfigInput } from './types.js';
 import { ConfigValidationError } from './schema.js';
 
@@ -30,16 +30,22 @@ const NON_CONFIG_ENV_PREFIXES = [
     'NOORM_IDENTITY_',
 ];
 
-export const { allConfigs, getConfig } = makeNestedConfig<ConfigInput>(process.env as Record<string, string>, {
+const createEnvParser = () => makeNestedConfig<ConfigInput>(process.env as Record<string, string>, {
     filter: (key) =>
         key.startsWith('NOORM_')
         && !META_ENV_VARS.has(key)
         && !NON_CONFIG_ENV_PREFIXES.some((prefix) => key.startsWith(prefix)),
     stripPrefix: 'NOORM_',
     forceAllCapToLower: true,
-    memoizeOpts: false,
     skipConversion: (key) => key.toLowerCase().includes('password'),
 });
+
+// The parser caches its first read, so create one per call to observe
+// additions, changes, and deletions in process.env.
+export const allConfigs: NestedConfig<ConfigInput, Record<string, string>>['allConfigs'] =
+    () => createEnvParser().allConfigs();
+export const getConfig: NestedConfig<ConfigInput, Record<string, string>>['getConfig'] =
+    (path, defaultValue) => createEnvParser().getConfig(path, defaultValue);
 
 /**
  * Read config values from environment variables.

@@ -191,7 +191,7 @@ describe('connection: mysql dialed stream', () => {
 
             calls.push({ method: 'setKeepAlive', args, socket: this });
 
-            return setKeepAlive.apply(this, args);
+            return Reflect.apply(setKeepAlive, this, args);
 
         };
 

@@ -65,7 +65,6 @@ function allSettingsEnv(): Partial<Settings> {
             && !/^NOORM_ACCESS(?:[_.]|$)/i.test(key),
         stripPrefix: 'NOORM_',
         forceAllCapToLower: true,
-        memoizeOpts: false,
     });
 
     const overlay = allConfigs();

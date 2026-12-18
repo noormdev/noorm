@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
-import { mermaid } from './mermaid';
+import { mermaid } from './mermaid.ts';
 
 // https://vitepress.dev/reference/site-config
 const SITE_URL = 'https://noorm.dev';
@@ -33,7 +33,7 @@ export default withMermaid(
         markdown: {
             // The terminal recordings are the heaviest assets on the site
             // (tui.gif alone is ~1.6 MB) and none of them sit above the fold.
-            image: { lazyLoading: true },
+            image: { lazyLoad: true },
         },
 
         // `title` above only sets the <title> suffix; titleTemplate gives the home
