@@ -46,10 +46,10 @@ The real locations are `paths.sql` and `paths.changes` in `.noorm/settings.yml`.
 
 Four rules that every schema edit follows (details and examples in `references/schema-files.md`):
 
-1. **`sql/` holds the current state and nothing else.** `CREATE` statements and seeds. Each column and constraint is declared once, inline in its `CREATE TABLE`. No `ALTER`, `DROP`, backfill, `IF NOT EXISTS` guard, or history comment.
-2. **`changes/` holds every step that moves an existing database to that state.** `ALTER`, `DROP`, backfills, data fixes, written to be safe to run twice (a built database's first `ff` replays every change), each with a `revert/`. A change that has been applied is never edited; add a new one.
+1. **`sql/` holds the current state and nothing else.** `CREATE` statements and seeds. Each column and constraint is declared once, inline in its `CREATE TABLE`. Write every file so it can run again: `CREATE TABLE IF NOT EXISTS`, `CREATE OR REPLACE`, seeds that skip rows already there. No `ALTER`, `DROP TABLE`, backfill, or history comment.
+2. **`changes/` holds every step that moves an existing database to that state.** `ALTER`, `DROP`, backfills, data fixes, written to be safe to run twice (a built database's first `ff` replays every change), each with a `revert/`. A change that has been applied is never edited; add a new one. The one exception is adding a prerequisite file to an older manifest (**When a listed file changes later** in `references/schema-files.md`).
 3. **Every edit to `sql/` ships with its change.** Edit `sql/` first, then write the change that brings an already-built database to the same state. Existing databases move with `noorm change ff`, never `noorm run build`.
-4. **Reuse, do not copy.** A change re-creates a view, function, procedure, or trigger by listing its `sql/` file in a `.txt` manifest (paths relative to `paths.sql`, one per line). Repeated or data-driven SQL (seed rows, grants, per-table triggers, per-environment values, secrets) is a `.sql.tmpl` plus a data file.
+4. **Reference, do not copy.** A change adds anything net new (table, index, type, view, function, procedure, trigger, seed file) by listing its `sql/` file in a `.txt` manifest (paths relative to `paths.sql`, one per line), and re-creates an edited view, function, procedure, or trigger the same way. An edit to an existing table is an `ALTER` written in the change. Repeated or data-driven SQL (seed rows, grants, per-table triggers, per-environment values, secrets) is a `.sql.tmpl` plus a data file.
 
 
 ## Shared Conventions
@@ -118,13 +118,14 @@ These are the patterns LLMs get wrong most often with noorm:
 | `Procs = { name: ArgsType }` | `Procs = { name: [ArgsType, ReturnType] }` | Tuple format enables return type inference |
 | Assume every `ctx.noorm.*` call returns a tuple | SDK methods throw named errors — wrap with `attempt()` only when you'll do something with the error | Unhandled throws stop the caller immediately; that's the contract |
 | Use raw Kysely without noorm | Use `ctx.kysely` from a noorm Context | Misses config resolution, checksums, change tracking |
-| `ALTER TABLE`, `DROP`, or a backfill in a `sql/` file | Put it in `changes/<name>/change/` and write the end state in `sql/` | `sql/` builds an empty database. History belongs to changes |
-| `IF NOT EXISTS` on a `sql/` `CREATE TABLE` to make it re-runnable | Remove the guard. Guards go in changes | A changed file re-runs against the existing table and the guard makes the edit silently do nothing |
+| `ALTER TABLE`, `DROP TABLE`, or a backfill in a `sql/` file | Put it in `changes/<name>/change/` and write the end state in `sql/` | `sql/` builds an empty database. History belongs to changes |
+| A bare `CREATE TABLE` in `sql/` | `CREATE TABLE IF NOT EXISTS` (forms per dialect in `references/schema-files.md`) | A rebuild, or a change that lists the file, fails on a table that already exists |
+| Edit a guarded `CREATE TABLE` and expect existing databases to get the edit | Add a change with the `ALTER` | The guard skips a table that exists, so the build reports success and alters nothing |
 | Edit `sql/` and stop | Add the change that brings an existing database to the same state | A built database never receives the edit |
 | Run `noorm run build` on a database that already has data | `noorm change ff` | Build only re-runs changed files, and a changed `CREATE TABLE` cannot alter an existing table |
-| Copy a view or function into `change/001_*.sql` | List its `sql/` file in a `.txt` manifest | The copy drifts from `sql/`. Manifest paths are relative to `paths.sql` |
-| Reference a `CREATE TABLE` file from a manifest | Copy the `CREATE TABLE IF NOT EXISTS` into the change | A manifest runs the file's current content, so a pending or replayed change executes today's `CREATE TABLE` |
-| Edit a change that was already applied | Add a new change | Databases that already ran it keep the old body and the rest run the new one |
+| Copy a new table, view, or function into `change/001_*.sql` | List its `sql/` file in a `.txt` manifest | The copy drifts from `sql/`. Manifest paths are relative to `paths.sql` |
+| `ALTER` that assumes the table still has its old shape | Guard it: `ADD COLUMN IF NOT EXISTS` | A manifest runs the file's current content, so a database that is behind creates the table with the new column already in it |
+| Edit the SQL of a change that was already applied | Add a new change | Databases that already ran it keep the old body and the rest run the new one |
 | Hand-write a list of `INSERT`s or `GRANT`s | `.sql.tmpl` with a `roles.yml`-style data file beside it | One data file, one loop, `$.quote()` on every value |
 | Put a secret or a per-environment value in plain `.sql` | `.sql.tmpl` with `$.secrets` / `$.config` | Plain files are identical in every environment |
 | Create `sql/` at the repo root when `paths.sql` is `./db/sql` | Read `.noorm/settings.yml` first | noorm never reads the stray folder, so its files never run |

@@ -23,7 +23,7 @@ A change is a folder with a specific structure:
 db/changes/
 └── 2025-01-15-add-email-verification/
     ├── change/                    # Forward changes (required)
-    │   ├── 001_create-tokens-table.sql
+    │   ├── 001_schema-refs.txt
     │   └── 002_add-user-column.sql
     ├── revert/                    # Rollback scripts (optional)
     │   ├── 001_drop-user-column.sql
@@ -190,13 +190,13 @@ const change = await createChange('/project/changes', {
 
 // Add a SQL file — sequence numbers continue from the stub, so this is 002
 const updated = await addFile(change, 'change', {
-    name: 'create-preferences-table',
+    name: 'add-theme-column',
     type: 'sql',
-    content: 'CREATE TABLE user_preferences (...);',
+    content: 'ALTER TABLE users ADD COLUMN IF NOT EXISTS theme text;',
 })
-// Creates: change/002_create-preferences-table.sql
+// Creates: change/002_add-theme-column.sql
 
-// Add a manifest file
+// Add a manifest file: new tables and views run from the schema directory
 await addFile(updated, 'change', {
     name: 'schema-refs',
     type: 'txt',

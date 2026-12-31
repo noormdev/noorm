@@ -57,7 +57,7 @@ Templates let seed data be written and iterated on, and let YAML become DDL that
 
 Every applied change records its status, when it ran, who ran it, and the error message when it failed. A failure you fixed and re-ran can surface days later. The recorded error shows which run to trace back to, and the operator puts a name on a pattern of failures.
 
-`changelog.md` in the change folder holds the reason for the change, next to the SQL it justifies. A `.txt` manifest lists the views, functions, and stored procedures a change re-runs, so fixing a stored procedure is a tracked change.
+`changelog.md` in the change folder holds the reason for the change, next to the SQL it justifies. A `.txt` manifest lists the new tables a change adds and the views, functions, and stored procedures it re-runs, so fixing a stored procedure is a tracked change.
 
 
 ## How do teams share environments?
