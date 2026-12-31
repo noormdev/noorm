@@ -349,8 +349,8 @@ ctx.noorm.changes.validate(change); // Throws ChangeValidationError if invalid
 
 // Scaffold new changes
 const change = await ctx.noorm.changes.create({ description: 'add-user-roles' });
-await ctx.noorm.changes.addFile(change, 'change', { name: 'create-table', type: 'sql' });
-await ctx.noorm.changes.removeFile(change, 'change', '001_create-table.sql');
+await ctx.noorm.changes.addFile(change, 'change', { name: 'add-role-column', type: 'sql' });
+await ctx.noorm.changes.removeFile(change, 'change', '001_add-role-column.sql');
 await ctx.noorm.changes.renameFile(change, 'change', '001_old.sql', 'new-name');
 await ctx.noorm.changes.reorderFiles(change, 'change', ['002_b.sql', '001_a.sql']);
 await ctx.noorm.changes.delete(change);

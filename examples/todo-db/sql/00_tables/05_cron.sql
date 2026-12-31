@@ -11,7 +11,7 @@
 -- Cron Job
 -- A logical unit of work. One job can be attached to many schedules.
 -- -----------------------------------------------------------------------------
-CREATE TABLE cron_job (
+CREATE TABLE IF NOT EXISTS cron_job (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT NOT NULL DEFAULT '',
@@ -25,14 +25,14 @@ CREATE TABLE cron_job (
         CHECK (jsonb_typeof(steps) = 'array')
 );
 
-CREATE INDEX idx_cron_job_enabled ON cron_job (enabled);
+CREATE INDEX IF NOT EXISTS idx_cron_job_enabled ON cron_job (enabled);
 
 -- -----------------------------------------------------------------------------
 -- Cron Schedule
 -- A recurrence rule. Mirrors the human-friendly YAML vocabulary
 -- (frequency=Daily|Weekly|Monthly, interval=Monday|6, every=Minutes|Hours).
 -- -----------------------------------------------------------------------------
-CREATE TABLE cron_schedule (
+CREATE TABLE IF NOT EXISTS cron_schedule (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     -- 'HHMMSS' (e.g. '030000' = 03:00:00).
@@ -60,7 +60,7 @@ CREATE TABLE cron_schedule (
 -- Attaches jobs to schedules. One schedule runs many jobs; one job can be
 -- triggered by many schedules.
 -- -----------------------------------------------------------------------------
-CREATE TABLE cron_job_schedule (
+CREATE TABLE IF NOT EXISTS cron_job_schedule (
     job_id INTEGER NOT NULL,
     schedule_id INTEGER NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -76,4 +76,4 @@ CREATE TABLE cron_job_schedule (
         ON DELETE CASCADE
 );
 
-CREATE INDEX idx_cron_job_schedule_schedule_id ON cron_job_schedule (schedule_id);
+CREATE INDEX IF NOT EXISTS idx_cron_job_schedule_schedule_id ON cron_job_schedule (schedule_id);

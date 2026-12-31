@@ -14,7 +14,7 @@ three system tags and attaches the `system` tag to every existing todo.
 - `user.deleted_at` column + `idx_user_active` partial index
 - `todo.metadata` JSONB column + GIN index
 - `tag_input` composite type (TVP-style input for `bulk_create_tags`)
-- `cron_job`, `cron_schedule`, `cron_job_schedule` tables (created idempotently)
+- `cron_job`, `cron_schedule`, `cron_job_schedule` tables (created from their `sql/` file)
 - `feature_flag` table (paired with a vault-aware seed template)
 - `v_active_users` view (canonical read path for live users)
 - `v_todos_with_details` — adds `metadata` at the end of the column list
@@ -34,7 +34,7 @@ three system tags and attaches the `system` tag to every existing todo.
 
 ## Impact
 
-- All table changes are idempotent (`ADD COLUMN IF NOT EXISTS`, guarded `CREATE TYPE`, `CREATE TABLE IF NOT EXISTS`).
+- All table changes are idempotent (`ADD COLUMN IF NOT EXISTS`, and new types and tables run from guarded files in `sql/00_tables/`).
 - Signature-changed functions are DROPped before recreation — in-flight clients
   will see a brief gap where those functions do not exist. Apply during a
   quiet window or wrap the whole change in a transaction (noorm does this by

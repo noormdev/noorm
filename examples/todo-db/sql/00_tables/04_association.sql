@@ -6,7 +6,7 @@
 -- Todo Tag Junction Table
 -- Associates tags with todos
 -- -----------------------------------------------------------------------------
-CREATE TABLE todo_tag (
+CREATE TABLE IF NOT EXISTS todo_tag (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     todo_created_at TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -28,14 +28,14 @@ CREATE TABLE todo_tag (
 );
 
 -- Indexes
-CREATE INDEX idx_todo_tag_todo ON todo_tag (user_id, category_id, todo_created_at);
-CREATE INDEX idx_todo_tag_tag_id ON todo_tag (tag_id);
+CREATE INDEX IF NOT EXISTS idx_todo_tag_todo ON todo_tag (user_id, category_id, todo_created_at);
+CREATE INDEX IF NOT EXISTS idx_todo_tag_tag_id ON todo_tag (tag_id);
 
 -- -----------------------------------------------------------------------------
 -- Todo Item Tag Junction Table
 -- Associates tags with todo items
 -- -----------------------------------------------------------------------------
-CREATE TABLE todo_item_tag (
+CREATE TABLE IF NOT EXISTS todo_item_tag (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     todo_created_at TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -58,14 +58,14 @@ CREATE TABLE todo_item_tag (
 );
 
 -- Indexes
-CREATE INDEX idx_todo_item_tag_item ON todo_item_tag (user_id, category_id, todo_created_at, item_index);
-CREATE INDEX idx_todo_item_tag_tag_id ON todo_item_tag (tag_id);
+CREATE INDEX IF NOT EXISTS idx_todo_item_tag_item ON todo_item_tag (user_id, category_id, todo_created_at, item_index);
+CREATE INDEX IF NOT EXISTS idx_todo_item_tag_tag_id ON todo_item_tag (tag_id);
 
 -- -----------------------------------------------------------------------------
 -- User Tag Junction Table
 -- Associates tags with users
 -- -----------------------------------------------------------------------------
-CREATE TABLE user_tag (
+CREATE TABLE IF NOT EXISTS user_tag (
     user_id INTEGER NOT NULL,
     tag_id INTEGER NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -84,6 +84,6 @@ CREATE TABLE user_tag (
 );
 
 -- Indexes
-CREATE INDEX idx_user_tag_user_id ON user_tag (user_id);
-CREATE INDEX idx_user_tag_tag_id ON user_tag (tag_id);
+CREATE INDEX IF NOT EXISTS idx_user_tag_user_id ON user_tag (user_id);
+CREATE INDEX IF NOT EXISTS idx_user_tag_tag_id ON user_tag (tag_id);
 

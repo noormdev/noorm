@@ -489,7 +489,7 @@ noorm change run 001_init --config staging
     "direction": "change",
     "status": "success",
     "files": [
-        { "filepath": "change/001_create-table.sql", "checksum": "a1b2c3", "status": "executed", "durationMs": 23 }
+        { "filepath": "change/001_add-column.sql", "checksum": "a1b2c3", "status": "executed", "durationMs": 23 }
     ],
     "durationMs": 45
 }

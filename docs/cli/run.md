@@ -112,7 +112,8 @@ noorm run preview db/sql/09_seeds/01_products.sql.tmpl > rendered.sql
 
 ```sql
 INSERT INTO product (sku, name, list_price)
-VALUES ('HW-DONGLE', 'USB security key', 49);
+VALUES ('HW-DONGLE', 'USB security key', 49)
+ON CONFLICT DO NOTHING;
 ```
 
 `inspect` adds `Helpers ($helpers):` and `Helper Errors:` sections when the folder has a `$helpers` file. `preview` prints resolved secrets, and both commands execute the template's helper scripts, so both check the `run:file` permission first. `--json` gives `{ filepath, context, … }` for `inspect` and `{ filepath, sql, durationMs }` for `preview`.
@@ -176,8 +177,8 @@ A re-run that fails again at the same file reports `failed` and exits 1, not 3: 
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| `--force` fails with `table party already exists; 1 prior successful execution` | `--force` re-executes files that already ran, and `CREATE TABLE` is not guarded | Use `--force` only on files that are safe to run twice; new schema reaches an existing database through a [change](/guide/changes/add-a-column) |
-| `run build` fails after you edit a table file | The new checksum makes the file run again against a table that exists | Build only fresh databases. Existing ones catch up with `noorm change ff` |
+| `--force` fails with `table party already exists; 1 prior successful execution` | `--force` re-executes files that already ran, and `CREATE TABLE` is not guarded | Write `CREATE TABLE IF NOT EXISTS` in the file; new schema reaches an existing database through a [change](/guide/changes/overview) |
+| `run build` fails, or succeeds without the new column, after you edit a table file | The new checksum makes the file run again against a table that exists. A bare `CREATE TABLE` fails and a guarded one does nothing | Bring existing databases up to date with `noorm change ff` |
 | Seed files report `skipped: unchanged` after `db truncate` | Truncate keeps noorm's tracking tables, so each file still has a successful record | Re-run the seed files with `--force` |
 
 

@@ -43,7 +43,7 @@ relationships:
 <div class="nh-panel-head"><span>db/sql/01_tables/02_sales_order.sql</span><span>what noorm runs</span></div>
 
 ```sql
-CREATE TABLE sales_order (
+CREATE TABLE IF NOT EXISTS sales_order (
     party_id   integer     NOT NULL,
     order_no   integer     NOT NULL,
     placed_at  timestamptz NOT NULL DEFAULT now(),

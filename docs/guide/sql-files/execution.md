@@ -162,7 +162,7 @@ When a batch fails, the error starts with `[batch 2 of 2]`. SQLite errors start 
 | Mistake or symptom | Cause | Fix |
 |---|---|---|
 | A build skips files after you dropped tables by hand | The records still say `success` and the checksums match | `noorm run build --force`. To empty a database, use `noorm db teardown`, which marks the records stale |
-| `run build` fails with `already exists`, and the error ends with `1 prior successful execution` | A `CREATE TABLE` file changed, so it ran again against a table that exists | `run build` is for new databases. Bring an existing one up to date with `noorm change ff` |
+| `run build` fails with `already exists`, and the error ends with `1 prior successful execution` | A `CREATE TABLE` file changed, so it ran again against a table that exists | Write `CREATE TABLE IF NOT EXISTS`, so the file can run again. The guard does not alter the table: bring an existing database up to date with `noorm change ff` |
 | A template runs on every build | Its SQL changes on every render: `$.now()`, `$.uuid()` | Use a fixed value |
 | The first build on a second config runs every file | Records are per config name | None needed. The config has not run them yet |
 | Progress reports show only elapsed time, or describe another session | `connection.pool.max: 1` leaves no second connection. A transaction-mode pooler (PgBouncer, RDS Proxy, Supabase port 6543) can route the report to another session | Raise the pool max, and connect to the database directly for builds you want to watch |

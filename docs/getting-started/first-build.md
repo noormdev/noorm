@@ -5,7 +5,7 @@ Create a project, connect it to a PostgreSQL server, and build a schema from SQL
 
 ```sql
 -- db/sql/01_tables/02_sales_order.sql
-CREATE TABLE sales_order (
+CREATE TABLE IF NOT EXISTS sales_order (
     party_id   integer     NOT NULL,
     order_no   integer     NOT NULL,
     placed_at  timestamptz NOT NULL DEFAULT now(),
@@ -118,14 +118,14 @@ Save the `sales_order` file from the top of this page in that folder, and add th
 
 ```sql
 -- db/sql/01_tables/01_party.sql
-CREATE TABLE party (
+CREATE TABLE IF NOT EXISTS party (
     party_id  integer GENERATED ALWAYS AS IDENTITY,
     name      text    NOT NULL,
     CONSTRAINT party_pk PRIMARY KEY (party_id)
 );
 ```
 
-Then run `noorm run build`. It prints the block at the top of this page: two files run in path order, so `party` exists before the foreign key needs it.
+Then run `noorm run build`. It prints the block at the top of this page: two files run in path order, so `party` exists before the foreign key needs it. `IF NOT EXISTS` makes each file safe to run again.
 
 
 ## Catch an existing database up
@@ -135,7 +135,7 @@ Treat `dev` as a database you cannot rebuild. Declare a new table in `db/sql/`, 
 
 ```sql
 -- db/sql/01_tables/03_invoice.sql
-CREATE TABLE invoice (
+CREATE TABLE IF NOT EXISTS invoice (
     party_id    integer     NOT NULL,
     invoice_no  integer     NOT NULL,
     issued_at   timestamptz NOT NULL DEFAULT now(),
@@ -150,20 +150,14 @@ CREATE TABLE invoice (
 noorm change add invoice-table
 ```
 
-This scaffolds `db/changes/2026-10-21-invoice-table/` (your folder carries the day you run it) with comment-only stubs in `change/` and `revert/`. Replace both. The change carries its own guarded copy of the table:
+This scaffolds `db/changes/2026-10-21-invoice-table/` (your folder carries the day you run it) with comment-only stubs in `change/` and `revert/`. Delete the stub in `change/` and add a `.txt` [manifest](/guide/changes/overview#how-does-a-change-reuse-a-file-from-db-sql) in its place. It lists the table's file, so the table is defined once:
 
-```sql
--- db/changes/2026-10-21-invoice-table/change/001_invoice-table.sql
-CREATE TABLE IF NOT EXISTS invoice (
-    party_id    integer     NOT NULL,
-    invoice_no  integer     NOT NULL,
-    issued_at   timestamptz NOT NULL DEFAULT now(),
-    CONSTRAINT invoice_pk
-        PRIMARY KEY (party_id, invoice_no),
-    CONSTRAINT invoice_isowedby_party
-        FOREIGN KEY (party_id) REFERENCES party (party_id)
-);
 ```
+# db/changes/2026-10-21-invoice-table/change/001_invoice-table.txt
+01_tables/03_invoice.sql
+```
+
+Replace the stub in `revert/`:
 
 ```sql
 -- db/changes/2026-10-21-invoice-table/revert/001_invoice-table.sql
@@ -179,7 +173,7 @@ noorm change ff
 • log    2026-10-21-invoice-table (success)
 ```
 
-Adding a column works the same way: see [Add a column](/guide/changes/add-a-column).
+A manifest suits anything new. Changing a table that already exists takes an `ALTER` in the change: see [Add a column](/guide/changes/add-a-column).
 
 
 ## Build a second database
@@ -203,7 +197,7 @@ The build runs 3 files, `invoice` included. The variable overrides the stored da
 | `noorm init` exits: requires an interactive terminal | `init` prompts, and a script has no terminal | Run `noorm identity init --name "Ada" --email ada@example.com` once, then `noorm init --yes` |
 | `noorm config add` prints: Interactive only | The CLI cannot prompt for connection details | Use `noorm ui`, or `noorm config import <file.json>` in scripts |
 | `"run:build" is not allowed on config "dev" (role: viewer)` | An AI agent is driving the CLI, so the config's agent role applies, and it defaults to `viewer` | Run the command in your own terminal, or raise Agent Role on the config |
-| `change ff` on a freshly built database fails: relation "invoice" already exists | The change has no guard, and a built database has no change records, so `ff` runs every change | Guard it: `CREATE TABLE IF NOT EXISTS` |
+| `change ff` on a freshly built database fails: relation "invoice" already exists | The table's file has no guard, and a built database has no change records, so `ff` runs every change | Guard it in `db/sql/`: `CREATE TABLE IF NOT EXISTS` |
 
 
 ## Next

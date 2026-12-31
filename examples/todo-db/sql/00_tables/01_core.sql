@@ -6,7 +6,7 @@
 -- User Table
 -- The primary entity that manages todos
 -- -----------------------------------------------------------------------------
-CREATE TABLE "user" (
+CREATE TABLE IF NOT EXISTS "user" (
     id SERIAL PRIMARY KEY,
     username VARCHAR(50) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
@@ -18,9 +18,9 @@ CREATE TABLE "user" (
 );
 
 -- Indexes
-CREATE INDEX idx_user_username ON "user" (username);
-CREATE INDEX idx_user_email ON "user" (email);
-CREATE INDEX idx_user_created_at ON "user" (created_at);
+CREATE INDEX IF NOT EXISTS idx_user_username ON "user" (username);
+CREATE INDEX IF NOT EXISTS idx_user_email ON "user" (email);
+CREATE INDEX IF NOT EXISTS idx_user_created_at ON "user" (created_at);
 -- Partial index: only live rows need the fast path.
-CREATE INDEX idx_user_active ON "user" (id) WHERE deleted_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_user_active ON "user" (id) WHERE deleted_at IS NULL;
 

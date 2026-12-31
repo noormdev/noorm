@@ -7,7 +7,7 @@
 -- The main task entity, managed by a user and categorized
 -- Composite PK: (user_id, category_id, created_at)
 -- -----------------------------------------------------------------------------
-CREATE TABLE todo (
+CREATE TABLE IF NOT EXISTS todo (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
@@ -43,19 +43,19 @@ CREATE TABLE todo (
 );
 
 -- Indexes
-CREATE INDEX idx_todo_user_id ON todo (user_id);
-CREATE INDEX idx_todo_category_id ON todo (category_id);
-CREATE INDEX idx_todo_status ON todo (status);
-CREATE INDEX idx_todo_priority ON todo (priority);
-CREATE INDEX idx_todo_due_date ON todo (due_date);
-CREATE INDEX idx_todo_metadata ON todo USING GIN (metadata);
+CREATE INDEX IF NOT EXISTS idx_todo_user_id ON todo (user_id);
+CREATE INDEX IF NOT EXISTS idx_todo_category_id ON todo (category_id);
+CREATE INDEX IF NOT EXISTS idx_todo_status ON todo (status);
+CREATE INDEX IF NOT EXISTS idx_todo_priority ON todo (priority);
+CREATE INDEX IF NOT EXISTS idx_todo_due_date ON todo (due_date);
+CREATE INDEX IF NOT EXISTS idx_todo_metadata ON todo USING GIN (metadata);
 
 -- -----------------------------------------------------------------------------
 -- Todo Item Table
 -- Individual items within a todo, ordered by item_index
 -- Composite PK: (user_id, category_id, todo_created_at, item_index)
 -- -----------------------------------------------------------------------------
-CREATE TABLE todo_item (
+CREATE TABLE IF NOT EXISTS todo_item (
     user_id INTEGER NOT NULL,
     category_id INTEGER NOT NULL,
     todo_created_at TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -80,6 +80,6 @@ CREATE TABLE todo_item (
 );
 
 -- Indexes
-CREATE INDEX idx_todo_item_todo ON todo_item (user_id, category_id, todo_created_at);
-CREATE INDEX idx_todo_item_is_completed ON todo_item (is_completed);
+CREATE INDEX IF NOT EXISTS idx_todo_item_todo ON todo_item (user_id, category_id, todo_created_at);
+CREATE INDEX IF NOT EXISTS idx_todo_item_is_completed ON todo_item (is_completed);
 
