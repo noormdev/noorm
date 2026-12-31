@@ -7,7 +7,7 @@
 -- when running outside a vault context (e.g. ephemeral test configs).
 -- -----------------------------------------------------------------------------
 
-CREATE TABLE feature_flag (
+CREATE TABLE IF NOT EXISTS feature_flag (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL UNIQUE,
     enabled BOOLEAN NOT NULL DEFAULT FALSE,
@@ -22,4 +22,4 @@ CREATE TABLE feature_flag (
         CHECK (jsonb_typeof(config) = 'object')
 );
 
-CREATE INDEX idx_feature_flag_enabled ON feature_flag (enabled);
+CREATE INDEX IF NOT EXISTS idx_feature_flag_enabled ON feature_flag (enabled);

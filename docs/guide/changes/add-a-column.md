@@ -11,7 +11,7 @@ The table's file holds the current state. The column is declared once, inline:
 
 ```sql
 -- db/sql/01_tables/02_sales_order.sql
-CREATE TABLE sales_order (
+CREATE TABLE IF NOT EXISTS sales_order (
     party_id   integer     NOT NULL,
     order_no   integer     NOT NULL,
     placed_at  timestamptz NOT NULL DEFAULT now(),
@@ -108,6 +108,7 @@ Full entry: [`change ff`](/headless#change-ff).
 | Symptom | Cause | Fix |
 |---|---|---|
 | `change ff` fails on a freshly built database: column "status" already exists | The build created the column, and the change ran again because nothing recorded it | Write the change so a second run changes nothing: `IF NOT EXISTS`, and backfill only rows that still need it |
+| `run build` on an existing database succeeds, but the column is missing | `CREATE TABLE IF NOT EXISTS` skips a table that exists | Run `noorm change ff`. The `ALTER` in the change adds the column |
 | `run build` on a fresh database fails: column "status" already exists | An `ALTER TABLE` landed in `db/sql/` | Declare the column inline in `CREATE TABLE`; the `ALTER` belongs in the change |
 | `SET NOT NULL` fails: the column contains null values | The backfill missed rows | Backfill in the same change, before `SET NOT NULL` |
 | `change ff` exits 1: requires confirmation | Your role on that config is `operator` | Set `NOORM_YES=1`, or confirm in `noorm ui` |

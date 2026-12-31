@@ -15,7 +15,8 @@ A data file sits beside the template, and its name becomes a variable:
 -- db/sql/09_seeds/01_products.sql.tmpl
 -- {% for (const p of $.products) { %}
 INSERT INTO product (sku, name, list_price)
-VALUES ({%~ $.quote(p.sku) %}, {%~ $.quote(p.name) %}, {%~ p.list_price %});
+VALUES ({%~ $.quote(p.sku) %}, {%~ $.quote(p.name) %}, {%~ p.list_price %})
+ON CONFLICT DO NOTHING;
 -- {% } %}
 ```
 
@@ -25,9 +26,11 @@ noorm run preview db/sql/09_seeds/01_products.sql.tmpl
 
 ```
 INSERT INTO product (sku, name, list_price)
-VALUES ('HW-DONGLE', 'USB security key', 49);
+VALUES ('HW-DONGLE', 'USB security key', 49)
+ON CONFLICT DO NOTHING;
 INSERT INTO product (sku, name, list_price)
-VALUES ('SW-SEAT', 'Desktop seat, yearly', 89);
+VALUES ('SW-SEAT', 'Desktop seat, yearly', 89)
+ON CONFLICT DO NOTHING;
 ```
 
 Four inputs meet in one `$` object. The rendered SQL is what `run build` hashes and runs, and what `run preview` prints:

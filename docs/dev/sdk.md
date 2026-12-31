@@ -665,7 +665,7 @@ Add a file to a change.
 
 ```typescript
 const updated = await ctx.noorm.changes.addFile(change, 'change', {
-    name: 'create-table',
+    name: 'add-role-column',
     type: 'sql',
 })
 ```
@@ -675,7 +675,7 @@ const updated = await ctx.noorm.changes.addFile(change, 'change', {
 Remove a file from a change.
 
 ```typescript
-await ctx.noorm.changes.removeFile(change, 'change', '001_create-table.sql')
+await ctx.noorm.changes.removeFile(change, 'change', '001_add-role-column.sql')
 ```
 
 ##### `changes.renameFile(change, folder, oldFilename, newDescription)`

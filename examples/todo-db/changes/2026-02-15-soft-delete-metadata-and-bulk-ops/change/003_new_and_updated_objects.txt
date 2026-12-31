@@ -1,3 +1,6 @@
+00_tables/00_types.sql
+00_tables/05_cron.sql
+00_tables/06_feature_flag.sql
 01_views/user/active_users.sql
 01_views/todo/todos_with_details.sql
 02_functions/todo/create_todo.sql

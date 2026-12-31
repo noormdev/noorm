@@ -37,7 +37,7 @@ description: noorm keeps one SQL file per table as the schema you have today. Fr
 <div class="nh-panel-head"><span><b class="nh-mark">✓</b> db/sql/01_tables/02_sales_order.sql</span><span>what exists</span></div>
 
 ```sql
-CREATE TABLE sales_order (
+CREATE TABLE IF NOT EXISTS sales_order (
     party_id   integer     NOT NULL,
     order_no   integer     NOT NULL,
     placed_at  timestamptz NOT NULL DEFAULT now(),

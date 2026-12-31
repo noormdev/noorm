@@ -31,7 +31,7 @@ Prefix directive-only lines with `-- ` (note the space after `--`) to keep `.sql
 
 ```sql
 -- {% for (const role of $.roles) { %}
-INSERT INTO roles (name) VALUES ({%~ $.quote(role) %});
+INSERT INTO roles (name) VALUES ({%~ $.quote(role) %}) ON CONFLICT DO NOTHING;
 -- {% } %}
 ```
 
@@ -303,7 +303,8 @@ TypeScript helpers require Node >= 22.13 (native type stripping). Use `.js` on o
 -- seed_roles.sql.tmpl
 {% for (const role of $.roles) { %}
 INSERT INTO roles (name, permissions) VALUES
-    ({%~ $.quote(role.name) %}, {%~ $.quote($.json(role.permissions)) %});
+    ({%~ $.quote(role.name) %}, {%~ $.quote($.json(role.permissions)) %})
+ON CONFLICT DO NOTHING;
 {% } %}
 ```
 

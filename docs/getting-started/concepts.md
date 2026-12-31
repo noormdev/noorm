@@ -35,7 +35,9 @@ Every edit to `db/sql/` comes with the change that brings an already-built datab
 
 Each file in `db/sql/` declares one object the way it should exist now. Every column and constraint is declared once, inline in `CREATE TABLE`. A test run or a new developer gets a database with `noorm run build`, and no history is replayed.
 
-History never goes in `db/sql/`. `DROP`, an `ALTER` of an existing table, an `IF NOT EXISTS` guard, and a backfill all belong in a change.
+Write each file so it can run again: `CREATE TABLE IF NOT EXISTS`, `CREATE OR REPLACE VIEW`, seeds that skip rows already there. You can then rerun a build, and a change can add a new table by [listing its file](/guide/changes/overview#how-does-a-change-reuse-a-file-from-db-sql) instead of copying it.
+
+History never goes in `db/sql/`. `DROP TABLE`, an `ALTER` of an existing table, and a backfill all belong in a change.
 
 | | `db/sql/` | `db/changes/` |
 |---|---|---|
@@ -77,7 +79,8 @@ Add `.tmpl` to a SQL file and noorm renders it before running it. A data file in
 -- db/sql/09_seeds/01_products.sql.tmpl
 -- {% for (const p of $.products) { %}
 INSERT INTO product (sku, name, list_price)
-VALUES ({%~ $.quote(p.sku) %}, {%~ $.quote(p.name) %}, {%~ p.list_price %});
+VALUES ({%~ $.quote(p.sku) %}, {%~ $.quote(p.name) %}, {%~ p.list_price %})
+ON CONFLICT DO NOTHING;
 -- {% } %}
 ```
 
@@ -170,7 +173,7 @@ State is encrypted with your own key, so a copy is useless on another machine. E
 
 | Mistake | What happens | Fix |
 |---|---|---|
-| Edit a table in `db/sql/` with no change | new databases get the edit, existing ones never do | add a change: `noorm change add <slug>` |
+| Edit a table in `db/sql/` with no change | new databases get the edit, existing ones never do. `IF NOT EXISTS` skips a table that exists, so a build there succeeds and alters nothing | add a change: `noorm change add <slug>` |
 | A change that is not safe to run twice | a database built from `db/sql/` has no change records, so `change ff` runs the change against a table that already has it | guard it: `ADD COLUMN IF NOT EXISTS`, `WHERE status IS NULL` |
 | Folders without number prefixes | alphabetical order runs `functions/` before `tables/` | `01_tables/`, `02_views/` |
 | `noorm -c prod change ff` fails: `--cwd path is not a directory` | before the subcommand, `-c` is `--cwd`, so noorm looks for a project folder named `prod` | `noorm change ff --config prod` |
